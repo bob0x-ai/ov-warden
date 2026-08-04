@@ -1,0 +1,9 @@
+# Test-only OpenViking credentials (never commit)
+credentials/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+

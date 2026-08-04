@@ -1,0 +1,65 @@
+# TEST-ONLY policy config for ov-policy-proxy tests.
+# Mirrors docs/ov-proxy-acl-draft-initial.md role model. This is the contract
+# the future proxy's policy.yaml loader must parse and evaluate.
+version: 1
+
+roles:
+  worker:
+    grants:
+      - scope: team_shared:home
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: auto
+      - scope: peer_private:self
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: auto
+
+  department_head:
+    inherits: [worker]
+    grants:
+      - scope: management_shared
+        capabilities: [read, search, find]
+        max_layer: L0
+        retrieval_mode: manual
+      - scope: team_shared:all_except_home
+        capabilities: [read, search, find]
+        max_layer: L0
+        retrieval_mode: manual
+      - scope: confidential:home
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: manual
+
+  executive:
+    grants:
+      - scope: management_shared
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: auto
+      - scope: peer_private:self
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: auto
+      - scope: team_shared:all
+        capabilities: [read, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: manual
+      - scope: peer_private:all
+        capabilities: [read, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: manual
+      - scope: confidential:all
+        capabilities: [read, write, search, find, list, grep, glob]
+        max_layer: L2
+        retrieval_mode: manual
+
+# Test principals. Synthetic only; these are NOT production agents.
+principals:
+  growth-worker: {role: worker, department: growth}
+  persona-worker: {role: worker, department: persona}
+  yan: {role: worker, department: growth}
+  hackers-head: {role: department_head, department: hackers}
+  hikari: {role: executive, department: management}
+
+exception_grants: []
